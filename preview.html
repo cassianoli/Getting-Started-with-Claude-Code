@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker — Preview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+  <!-- Layout wrapper -->
+  <div class="flex min-h-screen">
+
+    <!-- Sidebar -->
+    <aside class="w-60 bg-white border-r border-slate-100 flex flex-col p-5 gap-2 shrink-0">
+      <div class="mb-4">
+        <span class="text-lg font-bold text-slate-900">💰 ExpenseTracker</span>
+      </div>
+      <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 font-medium text-sm">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        Dashboard
+      </a>
+      <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 font-medium text-sm hover:bg-slate-50">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+        Expenses
+      </a>
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-1 p-8 space-y-6 overflow-auto">
+
+      <!-- Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">Dashboard</h1>
+          <p class="text-slate-500 text-sm mt-0.5">Your financial overview at a glance</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            onclick="handleExport()"
+            id="exportBtn"
+            class="flex items-center gap-2 px-4 py-2.5 border border-slate-200 text-slate-700 rounded-xl text-sm font-medium hover:bg-slate-50 transition-colors"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Export Data
+          </button>
+          <button
+            onclick="openAddForm()"
+            class="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-medium hover:bg-indigo-700 transition-colors shadow-sm"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Add Expense
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-2 xl:grid-cols-4 gap-4" id="summaryCards"></div>
+
+      <!-- Chart + Recent -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+
+        <!-- Category breakdown -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
+          <h3 class="font-semibold text-slate-800 mb-4">Spending by Category</h3>
+          <div id="categoryBars" class="space-y-3"></div>
+        </div>
+
+        <!-- Recent expenses -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-semibold text-slate-800">Recent Expenses</h3>
+            <span class="text-sm text-indigo-600 font-medium">View all →</span>
+          </div>
+          <div id="recentExpenses" class="divide-y divide-slate-50"></div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Add Expense Modal -->
+  <div id="modal" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+      <h2 class="text-lg font-semibold text-slate-900 mb-5">Add Expense</h2>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Description</label>
+          <input id="fDesc" type="text" placeholder="e.g. Grocery shopping"
+            class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Amount ($)</label>
+            <input id="fAmount" type="number" min="0" step="0.01" placeholder="0.00"
+              class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Date</label>
+            <input id="fDate" type="date"
+              class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Category</label>
+          <select id="fCategory"
+            class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="Food">🍔 Food</option>
+            <option value="Transportation">🚗 Transportation</option>
+            <option value="Entertainment">🎬 Entertainment</option>
+            <option value="Shopping">🛍️ Shopping</option>
+            <option value="Bills">📄 Bills</option>
+            <option value="Other">📦 Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex gap-3 mt-6">
+        <button onclick="closeModal()" class="flex-1 px-4 py-2.5 border border-slate-200 text-slate-700 rounded-xl text-sm font-medium hover:bg-slate-50">Cancel</button>
+        <button onclick="submitExpense()" class="flex-1 px-4 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-medium hover:bg-indigo-700">Add Expense</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white min-w-[220px]">
+    <span id="toastMsg"></span>
+  </div>
+
+  <script>
+    // ── Data ──────────────────────────────────────────────────────────────────
+    const STORAGE_KEY = 'expense-tracker-data';
+    const CATEGORY_COLORS = {
+      Food: '#f97316', Transportation: '#3b82f6', Entertainment: '#a855f7',
+      Shopping: '#ec4899', Bills: '#ef4444', Other: '#6b7280',
+    };
+    const CATEGORY_ICONS = {
+      Food: '🍔', Transportation: '🚗', Entertainment: '🎬',
+      Shopping: '🛍️', Bills: '📄', Other: '📦',
+    };
+
+    function loadExpenses() {
+      try {
+        const data = localStorage.getItem(STORAGE_KEY);
+        return data ? JSON.parse(data) : getSampleData();
+      } catch { return getSampleData(); }
+    }
+
+    function saveExpenses(expenses) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
+    }
+
+    function getSampleData() {
+      const now = new Date();
+      const m = (d) => d.toISOString().slice(0, 10);
+      const thisMonth = now.toISOString().slice(0, 7);
+      const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().slice(0, 7);
+      const samples = [
+        { amount: 45.50,  category: 'Food',           description: 'Grocery shopping',    date: `${thisMonth}-05` },
+        { amount: 120.00, category: 'Bills',           description: 'Electric bill',        date: `${thisMonth}-01` },
+        { amount: 35.00,  category: 'Transportation',  description: 'Gas station',          date: `${thisMonth}-08` },
+        { amount: 89.99,  category: 'Shopping',        description: 'New shoes',            date: `${thisMonth}-12` },
+        { amount: 25.00,  category: 'Entertainment',   description: 'Netflix subscription', date: `${thisMonth}-01` },
+        { amount: 67.30,  category: 'Food',            description: 'Restaurant dinner',    date: `${thisMonth}-15` },
+        { amount: 200.00, category: 'Bills',           description: 'Internet bill',        date: `${lastMonth}-28` },
+        { amount: 55.00,  category: 'Transportation',  description: 'Uber rides',           date: `${lastMonth}-20` },
+        { amount: 130.00, category: 'Shopping',        description: 'Clothing store',       date: `${lastMonth}-18` },
+        { amount: 42.00,  category: 'Food',            description: 'Coffee shop',          date: `${lastMonth}-10` },
+        { amount: 80.00,  category: 'Entertainment',   description: 'Concert tickets',      date: `${lastMonth}-05` },
+        { amount: 15.99,  category: 'Entertainment',   description: 'Spotify',              date: `${lastMonth}-01` },
+      ];
+      return samples.map((s, i) => ({
+        ...s, id: `sample-${i + 1}`,
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+      }));
+    }
+
+    // ── CSV Export ────────────────────────────────────────────────────────────
+    function exportToCSV(expenses) {
+      const headers = ['Date', 'Category', 'Amount', 'Description'];
+      const rows = expenses.map(e => [
+        e.date,
+        e.category,
+        `$${e.amount.toFixed(2)}`,
+        `"${e.description.replace(/"/g, '""')}"`,
+      ]);
+      const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `expenses-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function handleExport() {
+      const expenses = loadExpenses();
+      if (expenses.length === 0) { showToast('No expenses to export', 'error'); return; }
+      exportToCSV(expenses);
+      showToast('CSV exported successfully!', 'success');
+    }
+
+    // ── Toast ─────────────────────────────────────────────────────────────────
+    let toastTimer;
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('toast');
+      const colors = { success: '#4f46e5', error: '#ef4444', info: '#64748b' };
+      el.style.background = colors[type] || colors.success;
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    // ── Modal ─────────────────────────────────────────────────────────────────
+    function openAddForm() {
+      document.getElementById('fDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('fDesc').value = '';
+      document.getElementById('fAmount').value = '';
+      document.getElementById('modal').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+    function submitExpense() {
+      const desc = document.getElementById('fDesc').value.trim();
+      const amount = parseFloat(document.getElementById('fAmount').value);
+      const date = document.getElementById('fDate').value;
+      const category = document.getElementById('fCategory').value;
+      if (!desc || isNaN(amount) || amount <= 0 || !date) {
+        showToast('Please fill in all fields', 'error'); return;
+      }
+      const expenses = loadExpenses();
+      expenses.unshift({ id: `exp-${Date.now()}`, description: desc, amount, date, category, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+      saveExpenses(expenses);
+      closeModal();
+      render();
+      showToast('Expense added successfully!');
+    }
+
+    // ── Render ────────────────────────────────────────────────────────────────
+    function formatCurrency(n) { return `$${n.toFixed(2)}`; }
+
+    function render() {
+      const expenses = loadExpenses();
+
+      // Summary cards
+      const total = expenses.reduce((s, e) => s + e.amount, 0);
+      const now = new Date();
+      const thisMonth = now.toISOString().slice(0, 7);
+      const monthly = expenses.filter(e => e.date.startsWith(thisMonth)).reduce((s, e) => s + e.amount, 0);
+      const avgPerExpense = expenses.length ? total / expenses.length : 0;
+
+      // Top category
+      const catTotals = {};
+      expenses.forEach(e => { catTotals[e.category] = (catTotals[e.category] || 0) + e.amount; });
+      const topCat = Object.entries(catTotals).sort((a, b) => b[1] - a[1])[0];
+
+      const cards = [
+        { label: 'Total Spending',    value: formatCurrency(total),       icon: '💳', color: 'text-indigo-600' },
+        { label: 'This Month',        value: formatCurrency(monthly),     icon: '📅', color: 'text-emerald-600' },
+        { label: 'Top Category',      value: topCat ? topCat[0] : '—',    icon: topCat ? CATEGORY_ICONS[topCat[0]] : '❓', color: 'text-amber-600' },
+        { label: 'Avg per Expense',   value: formatCurrency(avgPerExpense), icon: '📊', color: 'text-purple-600' },
+      ];
+      document.getElementById('summaryCards').innerHTML = cards.map(c => `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-2xl">${c.icon}</span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">${c.label}</p>
+          <p class="text-xl font-bold ${c.color} mt-1">${c.value}</p>
+        </div>
+      `).join('');
+
+      // Category bars
+      const maxVal = Math.max(...Object.values(catTotals), 1);
+      document.getElementById('categoryBars').innerHTML = Object.entries(catTotals)
+        .sort((a, b) => b[1] - a[1])
+        .map(([cat, val]) => {
+          const pct = Math.round((val / maxVal) * 100);
+          return `
+            <div>
+              <div class="flex items-center justify-between text-sm mb-1">
+                <span class="text-slate-700 font-medium">${CATEGORY_ICONS[cat]} ${cat}</span>
+                <span class="text-slate-500">${formatCurrency(val)}</span>
+              </div>
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all" style="width:${pct}%;background:${CATEGORY_COLORS[cat]}"></div>
+              </div>
+            </div>`;
+        }).join('');
+
+      // Recent expenses
+      const recent = [...expenses].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+      document.getElementById('recentExpenses').innerHTML = recent.length === 0
+        ? `<div class="p-12 text-center"><p class="text-4xl mb-3">💳</p><p class="text-slate-500">No expenses yet</p></div>`
+        : recent.map(e => `
+            <div class="flex items-center gap-3 px-5 py-3.5 hover:bg-slate-50 transition-colors">
+              <span class="text-xl">${CATEGORY_ICONS[e.category] || '📦'}</span>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-medium text-slate-900 truncate">${e.description}</p>
+                <p class="text-xs text-slate-400">${e.date}</p>
+              </div>
+              <p class="font-semibold text-slate-900 text-sm shrink-0">${formatCurrency(e.amount)}</p>
+            </div>`).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>
